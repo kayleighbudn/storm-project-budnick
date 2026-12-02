@@ -1,0 +1,15 @@
+# NOAA data
+data/raw/
+
+# Database files
+*.db
+
+# Python virtual environment
+venv/
+
+# Python-generated files
+__pycache__/
+*.pyc
+
+# Mac files
+.DS_Store
