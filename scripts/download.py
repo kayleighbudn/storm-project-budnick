@@ -18,6 +18,9 @@ with open("directory.html", "r") as f:
     html = f.read(
     )
 
+with open("data/raw/download_log.txt", "w") as log:
+    log.write("Downloaded files:\n")
+
 # Checking for the details files for specific years, in loop so not to be hard-coded
 for year in years:
 
@@ -28,6 +31,8 @@ for year in years:
         filename = match.group()
         new_url = url + filename
         os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
+        with open("data/raw/download_log.txt", "a") as log:
+            log.write(filename + "\n")
 
 # Checking for the fatalities files for specific years, in loop so not to be hard-coded
 for year in years:
@@ -39,6 +44,8 @@ for year in years:
         filename = match.group()
         new_url = url + filename
         os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
+        with open("data/raw/download_log.txt", "a") as log:
+            log.write(filename + "\n")
 
 # Checking for the locations files for specific years, in loop so not to be hard-coded
 for year in years:
@@ -50,4 +57,5 @@ for year in years:
         filename = match.group()
         new_url = url + filename
         os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
-
+        with open("data/raw/download_log.txt", "a") as log:
+            log.write(filename + "\n")
