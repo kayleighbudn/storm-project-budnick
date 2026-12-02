@@ -25,6 +25,9 @@ for year in years:
     match = re.search(pattern, html)
     if match:
         print(f"Found details file for year {year}: {match.group()}")
+        filename = match.group()
+        new_url = url + filename
+        os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
 
 # Checking for the fatalities files for specific years, in loop so not to be hard-coded
 for year in years:
@@ -32,7 +35,10 @@ for year in years:
     pattern = rf"StormEvents_fatalities-ftp_v1\.0_d{year}_c[0-9]+\.csv\.gz"
     match = re.search(pattern, html)
     if match:
-        print(f"Found fatalitiesfile for year {year}: {match.group()}")
+        print(f"Found fatalities file for year {year}: {match.group()}")
+        filename = match.group()
+        new_url = url + filename
+        os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
 
 # Checking for the locations files for specific years, in loop so not to be hard-coded
 for year in years:
@@ -41,4 +47,7 @@ for year in years:
     match = re.search(pattern, html)
     if match:
         print(f"Found locationsfile for year {year}: {match.group()}")
+        filename = match.group()
+        new_url = url + filename
+        os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
 
