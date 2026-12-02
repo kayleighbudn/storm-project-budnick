@@ -59,3 +59,6 @@ for year in years:
         os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
         with open("data/download_log.txt", "a") as log:
             log.write(filename + "\n")
+
+
+os.system("gunzip -kf data/raw/*.gz")
