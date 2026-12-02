@@ -1,0 +1,19 @@
+Downloaded files:
+StormEvents_details-ftp_v1.0_d2015_c20260323.csv.gz
+StormEvents_details-ftp_v1.0_d2016_c20260323.csv.gz
+StormEvents_details-ftp_v1.0_d2017_c20260519.csv.gz
+StormEvents_details-ftp_v1.0_d2018_c20260323.csv.gz
+StormEvents_details-ftp_v1.0_d2019_c20260323.csv.gz
+StormEvents_details-ftp_v1.0_d2020_c20260323.csv.gz
+StormEvents_fatalities-ftp_v1.0_d2015_c20260323.csv.gz
+StormEvents_fatalities-ftp_v1.0_d2016_c20260323.csv.gz
+StormEvents_fatalities-ftp_v1.0_d2017_c20260519.csv.gz
+StormEvents_fatalities-ftp_v1.0_d2018_c20260323.csv.gz
+StormEvents_fatalities-ftp_v1.0_d2019_c20260323.csv.gz
+StormEvents_fatalities-ftp_v1.0_d2020_c20260323.csv.gz
+StormEvents_locations-ftp_v1.0_d2015_c20260707.csv.gz
+StormEvents_locations-ftp_v1.0_d2016_c20260707.csv.gz
+StormEvents_locations-ftp_v1.0_d2017_c20260707.csv.gz
+StormEvents_locations-ftp_v1.0_d2018_c20260707.csv.gz
+StormEvents_locations-ftp_v1.0_d2019_c20260707.csv.gz
+StormEvents_locations-ftp_v1.0_d2020_c20260707.csv.gz
