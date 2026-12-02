@@ -2,17 +2,43 @@
 import re
 import os
 
+# Setting time range 
 years = range(2015, 2021)
 
 url = 'https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/'
 
+# Made a place to store the raw data
 raw_dir = "data/raw"
 os.makedirs(raw_dir, exist_ok=True)
 
+# Downloaded the NOAA data
 os.system(f'curl -s "{url}" > directory.html')
 
 with open("directory.html", "r") as f:
     html = f.read(
     )
 
-print(html[:500])
+# Checking for the details files for specific years, in loop so not to be hard-coded
+for year in years:
+
+    pattern = rf"StormEvents_details-ftp_v1\.0_d{year}_c[0-9]+\.csv\.gz"
+    match = re.search(pattern, html)
+    if match:
+        print(f"Found details file for year {year}: {match.group()}")
+
+# Checking for the fatalities files for specific years, in loop so not to be hard-coded
+for year in years:
+
+    pattern = rf"StormEvents_fatalities-ftp_v1\.0_d{year}_c[0-9]+\.csv\.gz"
+    match = re.search(pattern, html)
+    if match:
+        print(f"Found fatalitiesfile for year {year}: {match.group()}")
+
+# Checking for the locations files for specific years, in loop so not to be hard-coded
+for year in years:
+
+    pattern = rf"StormEvents_locations-ftp_v1\.0_d{year}_c[0-9]+\.csv\.gz"
+    match = re.search(pattern, html)
+    if match:
+        print(f"Found locationsfile for year {year}: {match.group()}")
+
