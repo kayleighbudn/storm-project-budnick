@@ -30,3 +30,14 @@ print("Locations unique EVENT_ID:", locations["EVENT_ID"].nunique())
 # Some events have multiple fatalities records
 
 # Many events have multiple locations records, but each location record has a unique identifier. So we can use LOCATION_ID to join the locations file with the other two files.
+
+print(
+    details["EVENT_TYPE"].nunique()
+)
+
+print(
+    sorted(
+        details["EVENT_TYPE"].unique()
+    )[:20]
+)
+
