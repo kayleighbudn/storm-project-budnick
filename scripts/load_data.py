@@ -97,16 +97,16 @@ for year in years:
     ## EPISODES
 
     # Building episodes dataframe
-        episodes = details[
+    episodes = details[
             ["EPISODE_ID", "EPISODE_NARRATIVE"]
         ].drop_duplicates()
 
-        episodes.columns = [
+    episodes.columns = [
             "episode_id",
             "episode_narrative"
         ]
 
-        episodes.to_sql(
+    episodes.to_sql(
             "episodes",
             conn,
             if_exists="append",
