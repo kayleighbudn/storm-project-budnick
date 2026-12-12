@@ -163,6 +163,15 @@ for year in years:
         details["DAMAGE_CROPS"].apply(convert_damage)
     )
 
+    # Making sure no negative damage values exist after conversion
+    assert (
+        details["DAMAGE_PROPERTY"] >= 0
+    ).all(), "Negative property damage found."
+
+    assert (
+        details["DAMAGE_CROPS"] >= 0
+    ).all(), "Negative crop damage found."
+
     # Converting text dates into datetime objects
     details["BEGIN_DATE_TIME"] = pd.to_datetime(
         details["BEGIN_DATE_TIME"],
@@ -175,6 +184,12 @@ for year in years:
         format="%d-%b-%y %H:%M:%S",
         errors="coerce"
         )
+
+    # Making sure no events end before they begin
+    assert (
+        details["END_DATE_TIME"] 
+        >= details["BEGIN_DATE_TIME"]
+    ).all(), "Event ends before it begins."
 
     # Convert timezone strings to the UTC offset
     details["CZ_TIMEZONE"] = (
@@ -191,6 +206,13 @@ for year in years:
         events["EVENT_TYPE"]
             .map(event_type_lookup)
     )
+
+    assert (
+        events["EVENT_TYPE_ID"]
+        .isna()
+        .sum()
+        == 0
+    ), "Missing event type IDs found."
 
     # Selecting and ordering relevant columns for the events table
     events = events[
@@ -237,12 +259,6 @@ for year in years:
         "magnitude_type",
         "event_narrative"
     ]
-
-    # Verifying the events table
-    print(events.head())
-    print(events.columns.tolist())
-
-    print(events["event_type_id"].isna().sum())
 
     # Saving the events table to SQL database
     events.to_sql(
@@ -368,8 +384,49 @@ for year in years:
 
     print(f"Loaded {len(locations)} locations for {year}")
 
+# Data validation checks
+assert (
+    pd.read_sql(
+        "SELECT COUNT(*) c FROM events",
+        conn
+    ).iloc[0,0]
+    ==
+    pd.read_sql(
+        "SELECT COUNT(DISTINCT event_id) c FROM events",
+        conn
+    ).iloc[0,0]
+), "Duplicate event IDs found."
+
+assert (
+    pd.read_sql(
+        """
+        SELECT COUNT(*)
+        FROM fatalities f
+        LEFT JOIN events e
+        ON f.event_id = e.event_id
+        WHERE e.event_id IS NULL
+        """,
+        conn
+    ).iloc[0,0]
+    == 0
+), "Fatalities reference missing events."
+
+assert (
+    pd.read_sql(
+        """
+        SELECT COUNT(*)
+        FROM locations l
+        LEFT JOIN events e
+        ON l.event_id = e.event_id
+        WHERE e.event_id IS NULL
+        """,
+        conn
+    ).iloc[0,0]
+    == 0
+), "Locations reference missing events."
+
 # Message to check data load ran properly
-print("\nData load complete.")
+print("All validation checks passed. Data load complete!")
 
 conn.close()
 
