@@ -2,15 +2,48 @@ import pandas as pd
 import sqlite3
 import os
 
+# Cleaning function for damage values to dollars
+# Treats missing values as $0 in damage
+def convert_damage(value):
+    if pd.isna(value):
+        return 0
+    value = str(value).strip()
+
+    if value.endswith("K"):
+        return float(value[:-1]) * 1000
+    if value.endswith("M"):
+        return float(value[:-1]) * 1000000
+    if value.endswith("B"):
+        return float(value[:-1]) * 1000000000
+    if value == "":
+        return 0
+    return float(value)
+
+# Converting timezone strings to the UTC offset 
+timezone_map = {
+    "EST-5": -5,
+    "CST-6": -6,
+    "MST-7": -7,
+    "PST-8": -8,
+    "AKST-9": -9,
+    "HST-10": -10,
+    "SST-11": -11,
+    "AST-4": -4,
+    "GST10": 10
+}
+
+# Connecting to SQLite database
 conn = sqlite3.connect("storm.db")
 
+# Listing all raw data files and defining range of years for analysis
 files = os.listdir("data/raw")
 years = range(2015, 2021)
 
+# Collecting unique event types and episode records across all years
 all_event_types = set()
+all_episodes = []
 
-## EVENT TYPE LOOKUP TABLE CREATION 
-
+# Setting up for the event-type lookup table
 for year in years:
 
     details_file = next(
@@ -27,20 +60,51 @@ for year in years:
     all_event_types.update(
         details["EVENT_TYPE"].unique()
     )
+    
+    all_episodes.append(
+        details[
+            ["EPISODE_ID", "EPISODE_NARRATIVE"]
+        ]
+    )
 
+# Concatenating all episode data into one dataframe
+episodes = pd.concat(all_episodes)
+
+# Some episode IDs appear multiple times with minor formatting differences in the narrative text
+# I keep one record per EPISODE_ID
+episodes = episodes.drop_duplicates(
+    subset=["EPISODE_ID"]
+)
+ 
+episodes.columns = [
+    "episode_id",
+    "episode_narrative"
+]
+ 
+episodes.to_sql(
+    "episodes",
+    conn,
+    if_exists="replace",
+    index=False
+)
+
+# Creating the event-type lookup table
 event_types = pd.DataFrame(
     sorted(all_event_types),
     columns=["EVENT_TYPE"]
 )
 
+# Assigning unique IDs to each event type
 event_types["EVENT_TYPE_ID"] = (
     event_types.index + 1
 )
 
+# Reordering columns 
 event_types = event_types[
     ["EVENT_TYPE_ID", "EVENT_TYPE"]
 ]
 
+# Saving event-type lookup table to the SQL database
 event_types.to_sql(
     "event_types",
     conn,
@@ -48,6 +112,7 @@ event_types.to_sql(
     index=False
 )
 
+# Creating a dictionary for looking up event type IDs
 event_type_lookup = dict(
     zip(
         event_types["EVENT_TYPE"],
@@ -55,10 +120,10 @@ event_type_lookup = dict(
     )
 )
 
+# Loop for processing each year's data files
 for year in years:
 
-    ## LOADING ALL YEAR FILES
-
+    ## Loading all year files and preparing dataframes
     print(f"Loading {year}")
 
     details_file = next(
@@ -82,47 +147,52 @@ for year in years:
         and f.endswith(".csv")
     )
 
+    ## DETAILS
+
+    # Reading the details CSV file
     details = pd.read_csv(
         f"data/raw/{details_file}"
     )
 
-    fatalities = pd.read_csv(
-        f"data/raw/{fatalities_file}"
+    # Converting damage values to dollars for consistency
+    details["DAMAGE_PROPERTY"] = (
+        details["DAMAGE_PROPERTY"].apply(convert_damage)
     )
 
-    locations = pd.read_csv(
-        f"data/raw/{locations_file}"
+    details["DAMAGE_CROPS"] = (
+        details["DAMAGE_CROPS"].apply(convert_damage)
     )
 
-    ## EPISODES
+    # Converting text dates into datetime objects
+    details["BEGIN_DATE_TIME"] = pd.to_datetime(
+        details["BEGIN_DATE_TIME"],
+        format="%d-%b-%y %H:%M:%S",
+        errors="coerce"
+    )
 
-    # Building episodes dataframe
-    episodes = details[
-            ["EPISODE_ID", "EPISODE_NARRATIVE"]
-        ].drop_duplicates()
-
-    episodes.columns = [
-            "episode_id",
-            "episode_narrative"
-        ]
-
-    episodes.to_sql(
-            "episodes",
-            conn,
-            if_exists="append",
-            index=False
+    details["END_DATE_TIME"] = pd.to_datetime(
+        details["END_DATE_TIME"],
+        format="%d-%b-%y %H:%M:%S",
+        errors="coerce"
         )
+
+    # Convert timezone strings to the UTC offset
+    details["CZ_TIMEZONE"] = (
+        details["CZ_TIMEZONE"].map(timezone_map)
+    )
 
     ## EVENTS
 
     # Building events dataframe
     events = details.copy()
 
+    # Mapping event types to their corresponding IDs
     events["EVENT_TYPE_ID"] = (
         events["EVENT_TYPE"]
             .map(event_type_lookup)
     )
 
+    # Selecting and ordering relevant columns for the events table
     events = events[
         [
             "EVENT_ID",
@@ -146,7 +216,7 @@ for year in years:
         ]
     ]
 
-    # Renaming columns to match database schema
+    # Renaming columns to match database schema for consistency
     events.columns = [
         "event_id",
         "episode_id",
@@ -174,7 +244,7 @@ for year in years:
 
     print(events["event_type_id"].isna().sum())
 
-    # Saving events table to database
+    # Saving the events table to SQL database
     events.to_sql(
         "events",
         conn,
@@ -182,14 +252,27 @@ for year in years:
         index=False
     )
 
+    print(f"Loaded {len(events)} events for {year}")
+
     ## FATALITIES
 
     # Building dataframe for fatalities
-
     fatalities = pd.read_csv(
         f"data/raw/{fatalities_file}"
     )
 
+    # Stripping whitespace from fatality location and sex columns
+    fatalities["FATALITY_LOCATION"] = (
+    fatalities["FATALITY_LOCATION"]
+    .str.strip()
+    )
+
+    fatalities["FATALITY_SEX"] = (
+    fatalities["FATALITY_SEX"]
+    .str.strip()
+    )
+
+    # Selecting and ordering relevant columns for the fatalities table
     fatalities = fatalities[
         [
             "FATALITY_ID",
@@ -202,7 +285,7 @@ for year in years:
         ]
     ]
 
-    # Renaming columns to match database schema
+    # Renaming columns to match database schema for consistency
     fatalities.columns = [
         "fatality_id",
         "event_id",
@@ -213,19 +296,19 @@ for year in years:
         "fatality_location"
     ]
 
-    # Verifying the fatalities table
-
+    # Verifying the fatalities table 
     print(fatalities.head())
     print(fatalities.columns.tolist())
 
-    # Saving fatalities table to database
+    # Saving the fatalities table to SQL database
     fatalities.to_sql(
         "fatalities",
         conn,
         if_exists="append",
         index=False
     )
-
+    
+    print(f"Loaded {len(fatalities)} fatalities for {year}")
 
     ## LOCATIONS
 
@@ -234,6 +317,13 @@ for year in years:
         f"data/raw/{locations_file}"
     )
 
+    # Stripping whitespace from location column
+    locations["LOCATION"] = (
+    locations["LOCATION"]
+    .str.strip()
+    )
+
+    # Selecting and ordering relevant columns for the locations table
     locations = locations[
         [
             "EVENT_ID",
@@ -248,7 +338,7 @@ for year in years:
         ]
     ]
 
-    # Renaming columns to match database schema
+    # Renaming columns to match database schema for consistency
     locations.columns = [
         "event_id",
         "location_index",
@@ -261,17 +351,25 @@ for year in years:
         "lon2"
     ]
 
-    # Checking for duplicate composite keys
+    # Checking for duplicate composite keys in the locations table
     print(
         locations[
             ["event_id", "location_index"]
         ].duplicated().sum()
     )
 
-    # Saving locations table to database
+    # Saving the locations table to SQL database
     locations.to_sql(
         "locations",
         conn,
         if_exists="append",
         index=False
     )
+
+    print(f"Loaded {len(locations)} locations for {year}")
+
+# Message to check data load ran properly
+print("\nData load complete.")
+
+conn.close()
+

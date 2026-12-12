@@ -28,6 +28,19 @@ The database has 5 tables:
 
 The ERD is available in report/ERD_Storm_Data.png
 
+### Data Cleaning
+
+These data cleaning steps are performed in `load_data.py`:
+
+- Convert DAMAGE_PROPERTY and DAMAGE_CROPS values to numeric dollar amounts
+- Treat missing damage values as 0
+- Convert BEGIN_DATE_TIME and END_DATE_TIME to datetime values
+- Standardize timezone values to UTC offsets
+- Retain valid NOAA reporting regions which includes major bodies of water and US territories
+- Check for duplicate primary keys
+- Remove duplicate episode records across years
+- Strip whitespace from text fields
+
 ### Requirements:
 Install dependencies with:
 
@@ -41,15 +54,28 @@ Install dependencies with:
 
 ### 2. Unzip downloaded files
 
-    `gunzip -k data/raw/*.gz`
+    gunzip -k data/raw/*.gz
 
 ### 3. Create the database schema
 
-    `sqlite3 storm.db < schema.sql`
+    sqlite3 storm.db < schema.sql
 
-### 4. Load all 2015-2020 data
+### 4. Load and clean data
     
     python scripts/load_data.py
+
+### 5. Verify database tables
+
+    sqlite3 storm.db
+    .tables
+
+    Expected tables:
+        
+        - episodes
+        - event_types
+        - events
+        - fatalities
+        - locations
 
 
 
