@@ -98,12 +98,7 @@ Then, inside of sqlite3:
 ```
 
 Expected output:
-   
-    - episodes
-    - event_types
-    - events
-    - fatalities
-    - locations
+   `episodes, event_types, events, fatalities, locations`
 
 ### 6. Run analysis queries
 
