@@ -78,6 +78,9 @@ sqlite3 storm.db < schema.sql
 python scripts/load_data.py
 ```
 
+Expected output:
+    `All validation checks passed. Data load complete!`
+
 Cleans, validates, and loads NOAA data into a normalized SQLite database.
 
 ### 5. Verify database tables
