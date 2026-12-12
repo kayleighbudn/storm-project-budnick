@@ -49,33 +49,61 @@ Install dependencies with:
 ## Commands
 
 ### 1. Download NOAA data
-    
+
+```bash  
     python scripts/download.py
+```
+
+    Downloads NOAA Storm Events files for 2015-2020 and records downloaded file version.
 
 ### 2. Unzip downloaded files
 
+```bash
     gunzip -k data/raw/*.gz
+```
 
 ### 3. Create the database schema
 
+```bash
     sqlite3 storm.db < schema.sql
+```
 
 ### 4. Load and clean data
     
+```bash
     python scripts/load_data.py
+```
+
+    Cleans, validates, and loads NOAA data into a normalized SQLite database.
 
 ### 5. Verify database tables
-
+```bash
     sqlite3 storm.db
     .tables
-
-    Expected tables:
-        
+```
+    Expected output:
+   
         - episodes
         - event_types
         - events
         - fatalities
         - locations
+
+### 6. Run analysis queries
+
+```bash
+    sqlite3 storm.db < queries.sql
+```
+
+### 7. Test parameterized lookup function
+
+```bash
+    python scripts/event_lookup.py
+```
+
+    Runs a query that lets a user retrieve events for a specific state in a specific year.
+
+
 
 
 

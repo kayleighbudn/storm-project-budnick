@@ -425,6 +425,18 @@ assert (
     == 0
 ), "Locations reference missing events."
 
+assert (
+    pd.read_sql(
+        "SELECT COUNT(*) c FROM episodes",
+        conn
+    ).iloc[0,0]
+    ==
+    pd.read_sql(
+        "SELECT COUNT(DISTINCT episode_id) c FROM episodes",
+        conn
+    ).iloc[0,0]
+), "Duplicate episode IDs found."
+
 # Message to check data load ran properly
 print("All validation checks passed. Data load complete!")
 
