@@ -28,7 +28,7 @@ The database has 5 tables:
 - fatalities
 - locations
 
-The ERD is available in report/ERD_Storm_Data.png
+The ERD is available in `report/ERD_Storm_Data.png`
 
 ### Data Cleaning
 
@@ -46,35 +46,53 @@ These data cleaning steps are performed in `load_data.py`:
 ### Requirements:
 Install dependencies with:
 
-`pip install -r requirements.txt`
+```bash
+pip install -r requirements.txt
+```
 
 ## Commands
 
 ### 1. Download NOAA data
 
-`python scripts/download.py`
+```bash
+python scripts/download.py
+```
 
 Downloads NOAA Storm Events files for 2015-2020 and records downloaded file version.
 
 ### 2. Unzip downloaded files
 
-`gunzip -k data/raw/*.gz`
+```bash
+gunzip -k data/raw/*.gz
+```
 
 ### 3. Create the database schema
 
-`sqlite3 storm.db < schema.sql`
+```bash
+sqlite3 storm.db < schema.sql
+```
 
 ### 4. Load and clean data
-    
-`python scripts/load_data.py`
+
+```bash  
+python scripts/load_data.py
+```
 
 Cleans, validates, and loads NOAA data into a normalized SQLite database.
 
 ### 5. Verify database tables
 
-`sqlite3 storm.db`
+Run: 
 
-`.tables`
+```bash 
+sqlite3 storm.db
+```
+
+Then, inside of sqlite3: 
+
+```bash
+.tables
+```
 
 Expected output:
    
@@ -86,11 +104,15 @@ Expected output:
 
 ### 6. Run analysis queries
 
-`sqlite3 storm.db < queries.sql`
+```bash
+sqlite3 storm.db < queries.sql
+```
 
 ### 7. Test parameterized lookup function
 
-`python scripts/events_lookup.py`
+```bash
+python scripts/events_lookup.py
+```
 
 Runs a query that lets a user retrieve events for a specific state in a specific year.
 
