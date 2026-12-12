@@ -10,6 +10,7 @@
 ### Years: 2015-2020
 
 ### Repository Structure:
+
 - scripts/
 - data/
 - figures/
@@ -20,6 +21,7 @@
 
 ### Database Design
 The database has 5 tables:
+
 - episodes
 - event_types
 - events
@@ -50,58 +52,47 @@ Install dependencies with:
 
 ### 1. Download NOAA data
 
-```bash  
-    python scripts/download.py
-```
+`python scripts/download.py`
 
-    Downloads NOAA Storm Events files for 2015-2020 and records downloaded file version.
+Downloads NOAA Storm Events files for 2015-2020 and records downloaded file version.
 
 ### 2. Unzip downloaded files
 
-```bash
-    gunzip -k data/raw/*.gz
-```
+`gunzip -k data/raw/*.gz`
 
 ### 3. Create the database schema
 
-```bash
-    sqlite3 storm.db < schema.sql
-```
+`sqlite3 storm.db < schema.sql`
 
 ### 4. Load and clean data
     
-```bash
-    python scripts/load_data.py
-```
+`python scripts/load_data.py`
 
-    Cleans, validates, and loads NOAA data into a normalized SQLite database.
+Cleans, validates, and loads NOAA data into a normalized SQLite database.
 
 ### 5. Verify database tables
-```bash
-    sqlite3 storm.db
-    .tables
-```
-    Expected output:
+
+`sqlite3 storm.db`
+
+`.tables`
+
+Expected output:
    
-        - episodes
-        - event_types
-        - events
-        - fatalities
-        - locations
+    - episodes
+    - event_types
+    - events
+    - fatalities
+    - locations
 
 ### 6. Run analysis queries
 
-```bash
-    sqlite3 storm.db < queries.sql
-```
+`sqlite3 storm.db < queries.sql`
 
 ### 7. Test parameterized lookup function
 
-```bash
-    python scripts/event_lookup.py
-```
+`python scripts/events_lookup.py`
 
-    Runs a query that lets a user retrieve events for a specific state in a specific year.
+Runs a query that lets a user retrieve events for a specific state in a specific year.
 
 
 
