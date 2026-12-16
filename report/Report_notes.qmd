@@ -67,3 +67,12 @@ I looked at individual records where episode IDs repeated and it showed that the
 
 These records were consolidated so that each EPISODE_ID appears only once in the Episodes table
 
+
+
+
+RQ2
+
+Flash floods have the highest total damage costs, but on average hurricanes have more. Hwoever, there are a few large hurricane events that skew the average damage cost, as shown by the check that the median damage cost for hurricanes is much lower than the mean. It appears the 2018 Florida hurricane and 2020 Lousiana hurricane are the two events that skew the average damage cost for hurricanes. The top 10 events with the most damage for hurricanes account for about 56% of total hurricane damage out of 225 total events.
+
+Hurricanes are much more damaging per event, but flash floods occurred more frequently: 24342 events total with an average damage of 2.9M. Which explains why flash floods ranked 1 in total damage. 
+

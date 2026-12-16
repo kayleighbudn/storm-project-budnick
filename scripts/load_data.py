@@ -260,6 +260,16 @@ for year in years:
         "event_narrative"
     ]
 
+    # Converting damage values to numeric
+
+    events["damage_property"] = pd.to_numeric(
+    events["damage_property"]
+    )
+
+    events["damage_crops"] = pd.to_numeric(
+    events["damage_crops"]
+    )
+
     # Saving the events table to SQL database
     events.to_sql(
         "events",

@@ -33,8 +33,8 @@ CREATE TABLE events (
     deaths_direct INTEGER,
     deaths_indirect INTEGER,
 
-    damage_property TEXT,
-    damage_crops TEXT,
+    damage_property INTEGER,
+    damage_crops INTEGER,
 
     magnitude REAL,
     magnitude_type TEXT,
