@@ -26,6 +26,7 @@ CREATE TABLE events (
 
     begin_date_time TEXT,
     end_date_time TEXT,
+    cz_timezone INTEGER,
 
     injuries_direct INTEGER,
     injuries_indirect INTEGER,

@@ -6,6 +6,9 @@
 - Database schema created
 - Data loaded into SQLite database
 - ERD complete
+- Queries written
+- Analysis complete
+- Report complete
 
 ### Years: 2015-2020
 
@@ -43,6 +46,10 @@ These data cleaning steps are performed in `load_data.py`:
 - Remove duplicate episode records across years
 - Strip whitespace from text fields
 
+## Reproducability 
+
+All commands should be run from the project root directory. 
+
 ### Requirements:
 Install dependencies with:
 
@@ -60,19 +67,13 @@ python scripts/download.py
 
 Downloads NOAA Storm Events files for 2015-2020 and records downloaded file version.
 
-### 2. Unzip downloaded files
-
-```bash
-gunzip -k data/raw/*.gz
-```
-
-### 3. Create the database schema
+### 2. Create the database schema
 
 ```bash
 sqlite3 storm.db < schema.sql
 ```
 
-### 4. Load and clean data
+### 3. Load and clean data
 
 ```bash  
 python scripts/load_data.py
@@ -83,7 +84,7 @@ Expected output:
 
 Cleans, validates, and loads NOAA data into a normalized SQLite database.
 
-### 5. Verify database tables
+### 4. Verify database tables
 
 Run: 
 
@@ -97,22 +98,51 @@ Then, inside of sqlite3:
 .tables
 ```
 
+And, to exit sqlite3:
+
+```bash
+
+.quit
+
+```
+
 Expected output:
    `episodes, event_types, events, fatalities, locations`
 
-### 6. Run analysis queries
+### 5. Run analysis queries
 
 ```bash
 sqlite3 storm.db < queries.sql
 ```
 
-### 7. Test parameterized lookup function
+### 6. Test parameterized lookup function
 
 ```bash
 python scripts/events_lookup.py
+
 ```
 
 Runs a query that lets a user retrieve events for a specific state in a specific year.
+
+### 7. Generate analysis figures and table
+
+```bash
+
+python scripts/analysis.py
+
+```
+
+### 8. Render the final report
+
+The final report is written in Quarto and can be rendered with:
+
+```bash
+
+quarto render report/Report.qmd 
+
+```
+
+
 
 
 

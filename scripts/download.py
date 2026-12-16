@@ -33,6 +33,8 @@ for year in years:
         os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
         with open("data/download_log.txt", "a") as log:
             log.write(filename + "\n")
+    else:
+        raise ValueError(f"No details file found for {year}")
 
 # Checking for the fatalities files for specific years, in loop so not to be hard-coded
 for year in years:
@@ -46,6 +48,8 @@ for year in years:
         os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
         with open("data/download_log.txt", "a") as log:
             log.write(filename + "\n")
+    else:
+            raise ValueError(f"No fatalities file found for {year}")
 
 # Checking for the locations files for specific years, in loop so not to be hard-coded
 for year in years:
@@ -59,6 +63,7 @@ for year in years:
         os.system(f'curl -o {raw_dir}/{filename} "{new_url}"')
         with open("data/download_log.txt", "a") as log:
             log.write(filename + "\n")
-
+    else:
+            raise ValueError(f"No locations file found for {year}")
 
 os.system("gunzip -kf data/raw/*.gz")

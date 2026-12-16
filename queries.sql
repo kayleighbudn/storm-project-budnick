@@ -65,6 +65,10 @@ GROUP BY et.event_type, state
 ORDER BY total_damage DESC
 LIMIT 10;
 
+-- Remove existing indexes just in case they already exist
+DROP INDEX IF EXISTS idx_events_state;
+DROP INDEX IF EXISTS idx_events_event_type;
+
 -- Query plan before index
 EXPLAIN QUERY PLAN
 SELECT *

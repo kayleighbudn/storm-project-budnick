@@ -84,7 +84,7 @@ episodes.columns = [
 episodes.to_sql(
     "episodes",
     conn,
-    if_exists="replace",
+    if_exists="append",
     index=False
 )
 
@@ -108,7 +108,7 @@ event_types = event_types[
 event_types.to_sql(
     "event_types",
     conn,
-    if_exists="replace",
+    if_exists="append",
     index=False
 )
 
@@ -185,6 +185,13 @@ for year in years:
         errors="coerce"
         )
 
+    # Checking for invalid dates
+    assert details["BEGIN_DATE_TIME"].notna().all(), \
+    f"Missing or invalid beginning dates in {year}."
+
+    assert details["END_DATE_TIME"].notna().all(), \
+    f"Missing or invalid ending dates in {year}."
+
     # Making sure no events end before they begin
     assert (
         details["END_DATE_TIME"] 
@@ -226,6 +233,7 @@ for year in years:
             "MONTH_NAME",
             "BEGIN_DATE_TIME",
             "END_DATE_TIME",
+            "CZ_TIMEZONE",
             "INJURIES_DIRECT",
             "INJURIES_INDIRECT",
             "DEATHS_DIRECT",
@@ -249,6 +257,7 @@ for year in years:
         "month_name",
         "begin_date_time",
         "end_date_time",
+        "cz_timezone",
         "injuries_direct",
         "injuries_indirect",
         "deaths_direct",

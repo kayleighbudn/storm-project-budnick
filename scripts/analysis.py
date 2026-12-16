@@ -216,36 +216,6 @@ share = top10_damage / total_damage
 
 print(share)
 
-
-## Count of total hurricane events
-hurricane_count = pd.read_sql(
-    """
-    SELECT COUNT(*) AS num_hurricanes
-    FROM events e
-    JOIN event_types et
-    ON e.event_type_id = et.event_type_id
-    WHERE et.event_type = 'Hurricane (Typhoon)';
-    """,
-    conn
-)
-
-print(hurricane_count)
-
-## Count of total flash floods
-
-flood_count = pd.read_sql(
-    """
-    SELECT COUNT(*) AS num_flash_floods
-    FROM events e
-    JOIN event_types et
-    ON e.event_type_id = et.event_type_id
-    WHERE et.event_type = 'Flash Flood';
-    """,
-    conn
-)
-
-print(flood_count)
-
 ## Creating histogram of hurricane average
 plt.figure(figsize=(10,6))
 
