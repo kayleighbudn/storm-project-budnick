@@ -17,7 +17,7 @@ Kayleigh Budnick, 12/16/2026
 
 ### Abstract
 
-In this project, I create a normalized SQLite database from NOAA Storm Events data covering 2015-2020. I cleaned the data, validated, and loaded it into five related tables containing events, episodes, fatalities, locations, and event types. I used SQL queries and Python analysis to investigate patterns in economic damage caused by severe weather events. Flash floods produced the greatest total property damage, while hurricanes generated the highest average damage per event. Additional analysis showed that hurricane damages were highly right-skewed, with a small number of catastrophic storms contributing a large share of total hurricane-related losses.
+In this project, I created a normalized SQLite database from NOAA Storm Events data covering 2015-2020. I cleaned the data, validated, and loaded it into five related tables containing events, episodes, fatalities, locations, and event types. I used SQL queries and Python analysis to investigate patterns in economic damage caused by severe weather events. Flash floods produced the greatest total property damage, while hurricanes generated the highest average damage per event. Additional analysis showed that hurricane damages were highly right-skewed, with a small number of catastrophic storms contributing a large share of total hurricane-related losses.
 
 ### Main Results
 
@@ -30,7 +30,7 @@ In this project, I create a normalized SQLite database from NOAA Storm Events da
 
 # Introduction
 
-The NOAA Storm Events Database contains publicly available information on significant weather events across the United States, including their locations, timing, intensity, fatalities, injuries, and economic damage. For the purposes of this project, I used NOAA Storm Events data from 2015-2020 to construct a normalized SQLite database and analyze economic patterns in property damage. I focused on economic impacts because different types of severe weather vary substantially in both how often they occur and how much damage they cause.
+The NOAA Storm Events Database (National Centers for Environmental Information, n.d.) contains publicly available information on significant weather events across the United States, including their locations, timing, intensity, fatalities, injuries, and economic damage. For the purposes of this project, I used NOAA Storm Events data from 2015-2020 to construct a normalized SQLite database and analyze economic patterns in property damage. I focused on economic impacts because different types of severe weather vary substantially in both how often they occur and how much damage they cause.
 
 My research questions are as follows:
 
@@ -42,7 +42,7 @@ My research questions are as follows:
 
 ## Data Source
 
-The data was downloaded from NOAA's National Centers for Environmental Information Storm Events Database. I selected 6 consecutive years, 2015-2020, and downloaded the corresponding Details, Fatalities, and Locations files for each year.
+The data was downloaded from NOAA's National Centers for Environmental Information Storm Events Database (National Centers for Environmental Information, n.d.). I selected 6 consecutive years, 2015-2020, and downloaded the corresponding Details, Fatalities, and Locations files for each year.
 
 The Details files contain information about individual storm events, such as event type, state, dates, injuries, fatalities, property damage, and crop damage. The Fatalities files give additional information about individual deaths. The Locations files have the geographic information (such as coordinates) associated with events.
 
@@ -146,13 +146,13 @@ avg_table
 
 ## Investigating the Hurricane Average
 
-To investigate the hurricane results further, I examined the distribution of property damage across the 225 hurricane event records.
+To investigate the hurricane results further, I examined the distribution of property damage across the 225 hurricane event records (see Appendix C).
 
 The mean damage was approximately $161.3 million, while the median was only $2.94 million. The maximum reported damage for a single hurricane event record was $6 billion. The large difference between the mean and median indicates that hurricane damage was highly right-skewed. Most hurricane event records had damage values substantially below the average, while a relatively small number reported very large losses.
 
 The distrbution included two particularly expensive events:
 
-- A Flordia hurricane event in 2018 reporting $6 billion in property damage
+- A Florida hurricane event in 2018 reporting $6 billion in property damage
 - A Louisiana hurricane event in 2020 reporting $6 billion in property damage
 
 These observations contributed to the large difference between the mean and median.
@@ -192,8 +192,121 @@ The unit of analysis is an individual NOAA storm event record rather than an ent
 
 # Conclusion
 
-This project used NOAA Storm Events data from 2015-2020 to construct a normalized relational databse and investigate patterns in property damage associated with severe weather.
+This project used NOAA Storm Events data from 2015-2020 to construct a normalized relational database and investigate patterns in property damage associated with severe weather.
 
-The analysis found that flash floods caused the most cumulative protperty damage, while hurricanes caused the greatest average property damage per recorded event. Further investigation showed hurricane property damage was right-skewed and influenced by a few extremely expensive events. 
+The analysis found that flash floods caused the most cumulative property damage, while hurricanes caused the greatest average property damage per recorded event. Further investigation showed hurricane property damage was right-skewed and influenced by a few extremely expensive events. 
 
-The comparison between flash floods and hurricanes demonstrates that event frequency and average severity can produce very different conclusions about economic impact. More broadly, this project shows the importance of data cleaning, data validation, and examining distributions underlying summary statistics. Without verifying the numeric storage of damage values of investigating the unusually high hurricane average, the analysis could have produced misleading conclusions.
+The comparison between flash floods and hurricanes demonstrates that event frequency and average severity can produce very different conclusions about economic impact. More broadly, this project shows the importance of data cleaning, data validation, and examining distributions underlying summary statistics. Without verifying the numeric storage of damage values or investigating the unusually high hurricane average, the analysis could have produced misleading conclusions.
+
+# References
+
+National Centers for Environmental Information. (n.d.). Storm Events Database: Bulk data. National Oceanic and Atmospheric Administration. https://www.ncei.noaa.gov/access/storm-events-database/bulk-data
+
+
+\newpage
+
+# Appendices 
+
+## Appendix A: Database Validation
+
+| **Database Table** | **Records** |
+|:---------------|--------:|
+| Episodes | 58,309 |
+| Event Types | 53 |
+| Events | 362,797 |
+| Fatalities | 4,850 |
+| Locations | 399,216 |
+: Number of records in each SQLite database table (2015-2020)
+
+I incorporated assertions into `load_data.py` to verify the cleaned data satisfied several integrity requirements. The validation checks confirmed the following:
+
+1. Property damage values were not negative
+2. Crop damage values were not negative
+3. Event end times did not occur before their beginning times
+4. All events were assigned an event type ID
+5. Event IDs were unique in the `events` table
+6. Episode IDs were unique in the `episodes` table
+7. Fatality records referenced existing events
+8. Location records referenced existing events
+
+All 8 validation checks passed following the final database rebuild, confirming that the loaded data satisfied the specified requirements.
+
+## Appendix B: Indexing and Query Plans
+
+### B1. Index Creation and Query Plans
+
+I created two indexes to improve the efficiency of queries involving the events table:
+
+- `idx_events_state`: An index on the `state` column that improves efficiency when filtering events by state
+- `idx_events_event_type`: An index on `event_type_id` that improves queries involving event type classifications
+
+To evaluate the first index, I used EXPLAIN QUERY PLAN on a query retrieving Connecticut storm events before and after creating it.
+
+| **Before Index** | **After Index** |
+|:-------------|:------------|
+| SCAN events  | SEARCH events USING INDEX idx_events_state (state=?) |
+: SQLite query plans before and after creating the state index
+
+### B2. Parameterized Event Lookup
+
+I also created a parameterized lookup function in `events_lookup.py` that lets users get storm events by specifying a state and year.
+
+The function connects to the SQLite database and returns matching event IDs, states, years, and narratives. Parameters are passed separately from the SQL statement rather than being inserted directly into the query text. I tested the function using Connecticut and 2020, and it successfully returned matching storm events.
+
+## Appendix C: Additional Analysis Results
+
+### C1. Total Property Damage by Event Type
+
+```{python}
+#| echo: false
+#| label: tbl-total-damage
+#| tbl-cap: "Top 10 Event Types by Total Property Damage (2015–2020)"
+
+import pandas as pd
+
+total_damage_table = pd.read_csv(
+    "../tables/top_event_type_damage.csv"
+)
+
+total_damage_table
+
+```
+
+### C2. Most Damaging Hurricane Events
+
+```{python}
+#| echo: false
+#| label: tbl-hurricane-events
+#| tbl-cap: "Top 10 Most Damaging Hurricane Event Records (2015–2020)"
+
+hurricane_table = pd.read_csv(
+    "../tables/top_hurricane_events.csv"
+)
+
+hurricane_table = hurricane_table.head(10)
+
+hurricane_table
+
+
+```
+
+### C3. Hurricane Distribution Histogram
+
+![Hurricane Distribution Histogram](../figures/hurricane_damage_distribution.png){fig-align="center" width=70% fig-pos="H"}
+
+## Appendix D: Code Documentation
+
+The project was designed to be reproducible from the GitHub repository. The repository contains the scripts needed to download the NOAA Storm Events data, clean and load the data into a SQLite database, run SQL queries, and generate the figures and tables used in this report.
+
+The main project files are summarized below:
+
+| **File** | **Purpose** |
+|:-----|:--------|
+| `scripts/download.py` | Downloads the NOAA storm events files for 2015-2020 and records file version |
+| `scripts/load_data.py` | Cleans and validates the data before loading it into SQLite |
+| `scripts/analysis.py` | Runs SQL queries and generates the analysis figures and tables | 
+| `scripts/events_lookup.py` | Allows users to look up storm events by state and year | 
+| `schema.sql` | Defines the database table, primary keys, and foreign keys | 
+| `queries.sql` | Contains 6 SQL queries and 2 SQL indexes |
+| `README.md` | Provides commands to reproduce the project |
+: Description of main files used in the data pipeline
