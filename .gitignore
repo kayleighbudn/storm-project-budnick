@@ -27,3 +27,7 @@ report/.quarto/
 
 # Temporary NOAA directory listing
 directory.html
+
+# VS code files
+.vscode
+
