@@ -7,11 +7,11 @@ conn = sqlite3.connect('storm.db')
 # RQ1: What event types caused the greatest total property damage across states?
 query1 = """
 SELECT et.event_type,
-    SUM(e.damage_property) AS TOTAL_PROPERTY_DAMAGE
+    SUM(e.damage_property) AS total_property_damage
 FROM events e
 JOIN event_types et ON e.event_type_id = et.event_type_id
 GROUP BY et.event_type
-ORDER BY TOTAL_PROPERTY_DAMAGE DESC
+ORDER BY total_property_damage DESC
 LIMIT 10
 """
 
@@ -26,8 +26,8 @@ print(damage_by_type)
 ## Format copy of the table
 damage_by_type_table = damage_by_type.copy()
 
-damage_by_type_table["TOTAL_PROPERTY_DAMAGE"] = (
-    damage_by_type_table["TOTAL_PROPERTY_DAMAGE"]
+damage_by_type_table["total_property_damage"] = (
+    damage_by_type_table["total_property_damage"]
     .map("${:,.0f}".format)
 )
 
@@ -41,8 +41,8 @@ damage_by_type_table.to_csv(
 plt.figure(figsize=(10, 6))
 
 plt.bar(
-    damage_by_type["EVENT_TYPE"],
-    damage_by_type["TOTAL_PROPERTY_DAMAGE"],
+    damage_by_type["event_type"],
+    damage_by_type["total_property_damage"],
     color="#E8A0BF",
     edgecolor="#A64D79"
 )
@@ -81,12 +81,12 @@ plt.close()
 # RQ2: Which event types cause the greatest average property damage per event?
 query2 = """
 SELECT et.event_type,
-    AVG(e.damage_property) AS AVG_PROPERTY_DAMAGE
+    AVG(e.damage_property) AS avg_property_damage
 FROM events e
 JOIN event_types et ON e.event_type_id = et.event_type_id
 GROUP BY et.event_type
 HAVING COUNT(*) > 10 
-ORDER BY AVG_PROPERTY_DAMAGE DESC
+ORDER BY avg_property_damage DESC
 LIMIT 10
 """
 
@@ -101,8 +101,8 @@ print(avg_damage_by_type)
 avg_damage_by_type_table = avg_damage_by_type.copy()
 
 # Convert damage values to currency
-avg_damage_by_type_table["AVG_PROPERTY_DAMAGE"] = (
-    avg_damage_by_type_table["AVG_PROPERTY_DAMAGE"]
+avg_damage_by_type_table["avg_property_damage"] = (
+    avg_damage_by_type_table["avg_property_damage"]
     .map("${:,.0f}".format)
 )
 
@@ -116,8 +116,8 @@ avg_damage_by_type_table.to_csv(
 plt.figure(figsize=(10, 6))
 
 plt.bar(
-    avg_damage_by_type["EVENT_TYPE"],
-    avg_damage_by_type["AVG_PROPERTY_DAMAGE"],
+    avg_damage_by_type["event_type"],
+    avg_damage_by_type["avg_property_damage"],
     color="#E8A0BF",
     edgecolor="#A64D79"
 )
