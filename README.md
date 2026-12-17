@@ -47,7 +47,7 @@ These data cleaning steps are performed in `load_data.py`:
 - Remove duplicate episode records across years
 - Strip whitespace from text fields
 
-## Reproducability 
+## Reproducibility 
 
 All commands should be run from the project root directory. 
 
