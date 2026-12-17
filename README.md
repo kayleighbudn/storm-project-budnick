@@ -149,9 +149,20 @@ python scripts/analysis.py
 
 ```
 
-### 10. Render the final report
+### 10. Generating the report
 
-The final report is written in Quarto and can be rendered with:
+The final report was created using Quarto. Quarto must be installed separately from the Python packages in `requirements.txt`. 
+
+To check whether Quarto is installed:
+
+```bash
+quarto --version
+```
+
+If Quarto is not installed, follow official  installation instructions:
+https://quarto.org/docs/get-started/ 
+
+To generate the PDF report:
 
 ```bash
 

@@ -19,7 +19,7 @@ print(len(details))
 print(details["EPISODE_ID"].nunique())
 print(len(details))
 
-# One episode can have multiple events, but each event has a unique identifier. So we can use EVENT_ID to join the three files together.
+# One episode can have multiple events, but each event has a unique identifier. So I can use EVENT_ID to join the three files together
 # EVENT_ID is unique identifier
 
 print("Fatalities rows:", len(fatalities))
@@ -30,7 +30,7 @@ print("Locations unique EVENT_ID:", locations["EVENT_ID"].nunique())
 
 # Some events have multiple fatalities records
 
-# Many events have multiple locations records, but each location record has a unique identifier. So we can use LOCATION_ID to join the locations file with the other two files.
+# Many events have multiple locations records, but each location record has a unique identifier. So I can use LOCATION_ID to join the locations file with the other two files
 
 print(
     details["EVENT_TYPE"].nunique()

@@ -31,3 +31,5 @@ directory.html
 # VS code files
 .vscode/
 
+# Notes
+report/Report_notes.qmd
