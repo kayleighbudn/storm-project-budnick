@@ -3,6 +3,8 @@
 -- STAT 3205
 
 -- Question 1: What are the top 10 event types that occur most often?
+SELECT 'Q1: What are the top 10 event types that occur most often?';
+
 SELECT et.event_type,
     COUNT(*) AS num_events
 FROM events e
@@ -13,6 +15,8 @@ ORDER BY num_events DESC
 LIMIT 10;
 
 -- Question 2: What are the top 10 states with the most events?
+SELECT 'Q2: What are the top 10 states with the most events?';
+
 SELECT state,
     COUNT(*) AS num_events
 FROM events
@@ -22,6 +26,8 @@ LIMIT 10;
 
 
 -- Question 3: What are the top 5 months that have the most events?
+SELECT 'Q3: What are the top 5 months that have the most events?';
+
 SELECT month_name,
        COUNT(*) AS num_events
 FROM events
@@ -30,6 +36,8 @@ ORDER BY num_events DESC
 LIMIT 5;
 
 -- Question 4: What are the top 10 event types that caused the most fatalities?
+SELECT 'Q4: What are the top 10 event types that caused the most fatalities?';
+
 SELECT et.event_type,
     COUNT(f.fatality_id) AS num_fatalities
 FROM fatalities f
@@ -42,6 +50,8 @@ ORDER BY num_fatalities DESC
 LIMIT 10;
 
 -- Question 5: Which events had above average property damage?
+SELECT 'Q5: Which events had above average property damage?';
+
 SELECT event_id,
     state,
     damage_property 
@@ -55,6 +65,8 @@ ORDER BY damage_property DESC
 LIMIT 10;
 
 -- Question 6: What are the top 10 event type and state combinations that have the highest total property damage?
+SELECT 'Q6: What are the top 10 event type and state combinations that have the highest total property damage?';
+
 SELECT et.event_type,
     state,
     SUM(damage_property) AS total_damage
@@ -70,6 +82,8 @@ DROP INDEX IF EXISTS idx_events_state;
 DROP INDEX IF EXISTS idx_events_event_type;
 
 -- Query plan before index
+SELECT 'Query plan before index:';
+
 EXPLAIN QUERY PLAN
 SELECT *
 FROM events
@@ -80,6 +94,8 @@ CREATE INDEX idx_events_state
 ON events(state);
 
 -- Query plan after state index
+SELECT 'Query plan after index:';
+
 EXPLAIN QUERY PLAN
 SELECT *
 FROM events

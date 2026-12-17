@@ -50,16 +50,33 @@ These data cleaning steps are performed in `load_data.py`:
 
 All commands should be run from the project root directory. 
 
-### Requirements:
-Install dependencies with:
+### 1. Clone the repository 
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/kayleighbudn/storm-project-budnick.git storm-project-budnick
 ```
 
-## Commands
+### 2. Set up new Python environment
 
-### 1. Download NOAA data
+```bash
+python3 -m venv venv
+
+```
+Activate the environment:
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+All subsequent Python commands should be run with this environment activated.
+
+### 3. Download NOAA data
 
 ```bash
 python scripts/download.py
@@ -67,13 +84,13 @@ python scripts/download.py
 
 Downloads NOAA Storm Events files for 2015-2020 and records downloaded file version.
 
-### 2. Create the database schema
+### 4. Create the database schema
 
 ```bash
 sqlite3 storm.db < schema.sql
 ```
 
-### 3. Load and clean data
+### 5. Load and clean data
 
 ```bash  
 python scripts/load_data.py
@@ -84,7 +101,7 @@ Expected output:
 
 Cleans, validates, and loads NOAA data into a normalized SQLite database.
 
-### 4. Verify database tables
+### 6. Verify database tables
 
 Run: 
 
@@ -109,13 +126,13 @@ And, to exit sqlite3:
 Expected output:
    `episodes, event_types, events, fatalities, locations`
 
-### 5. Run analysis queries
+### 7. Run analysis queries
 
 ```bash
 sqlite3 storm.db < queries.sql
 ```
 
-### 6. Test parameterized lookup function
+### 8. Test parameterized lookup function
 
 ```bash
 python scripts/events_lookup.py
@@ -124,7 +141,7 @@ python scripts/events_lookup.py
 
 Runs a query that lets a user retrieve events for a specific state in a specific year.
 
-### 7. Generate analysis figures and table
+### 9. Generate analysis figures and table
 
 ```bash
 
@@ -132,7 +149,7 @@ python scripts/analysis.py
 
 ```
 
-### 8. Render the final report
+### 10. Render the final report
 
 The final report is written in Quarto and can be rendered with:
 

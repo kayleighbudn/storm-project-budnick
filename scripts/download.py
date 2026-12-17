@@ -7,11 +7,11 @@ years = range(2015, 2021)
 
 url = 'https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/'
 
-# Made a place to store the raw data
+# Make a place to store the raw data
 raw_dir = "data/raw"
 os.makedirs(raw_dir, exist_ok=True)
 
-# Downloaded the NOAA data
+# Download the NOAA data
 os.system(f'curl -s "{url}" > directory.html')
 
 with open("directory.html", "r") as f:

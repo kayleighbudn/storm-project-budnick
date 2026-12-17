@@ -24,4 +24,7 @@ def lookup_events(state, year):
 
     conn.close()
 
+print("Testing parameterized function, where state = CONNECTICUT and year = 2020")
 lookup_events("CONNECTICUT", 2020)
+
+print("\n Paremeterized function ran successfully.")
