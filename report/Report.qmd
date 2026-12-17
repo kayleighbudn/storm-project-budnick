@@ -167,11 +167,11 @@ I further investigated the distribution by calculating the proportion of total h
 
 **Why do flash floods cause greater total property damage while hurricanes cause greater average damage per event?** 
 
-The results from the previous questions reveal an important distinction between event frequency and average severity. From 2015–2020, the database recorded 24,342 flash flood events compared with 225 hurricane events, meaning flash floods occurred approximately 108 times more frequently.
+The results from the previous questions reveal an important distinction between event frequency and average severity. From 2015-2020, the database recorded 24,342 flash flood events compared with 225 hurricane events, meaning flash floods occurred approximately 108 times more frequently.
 
 As illustrated in Figure 1 of the Executive Summary, hurricanes caused roughly 55 times more property damage per event on average. However, the much greater frequency of flash floods resulted in higher cumulative property damage.
 
-Table 2 summarizes the differences in event frequency, average property damage, and total property damage between flash floods and hurricanes. Although hurricanes caused substantially more damage per recorded event, the much greater frequency of flash floods resulted in higher cumulative losses.
+Table 2 summarizes the differences in event frequency, average property damage, and total property damage between flash floods and hurricanes.
 
 ```{python}
 #| echo: false
@@ -191,9 +191,9 @@ comparison_table
 
 # Limitations
 
-Several limitations should be considered when interpreting these results. The analysis relies on NOAA's reported property damage estimates, which may not capture every economic loss. Missing damage values were treated as zero, although some events may have caused damage that was not reported. The main results use nominal dollars. Adjusting total damage to 2020 dollars did not change the rankings, but the averages and hurricane analysis were not adjusted.
+Several limitations should be considered when interpreting these results. The analysis relies on NOAA's reported property damage estimates, which may not capture every economic loss. Missing damage values were treated as zero, although some events may have caused damage that was not reported. The main results use nominal dollars; adjusting total damage to 2020 dollars did not change the rankings, but the averages and hurricane analysis were not adjusted.
 
-The unit of analysis is an individual NOAA storm event record rather than an entire named storm. A major hurricane can generate multiple event records across different states or reporting areas, so the 225 hurricane observations should not be interpreted as 225 separate named hurricanes. Damage from one storm may also be reported on only some of its event records, which could explain why about a third of hurricane records reported $0 in damage. Furthermore, average damage estimates are sensitive to extreme observations, particularly for hurricanes.
+Additionally, the unit of analysis is an individual NOAA storm event record rather than an entire named storm. A major hurricane can generate multiple event records across different states or reporting areas, so the 225 hurricane observations should not be interpreted as 225 separate named hurricanes. Damage from one storm may also be reported on only some of its event records, which could explain why about a third of hurricane records reported $0 in damage. Finally, average damage estimates are sensitive to extreme observations, particularly for hurricanes.
 
 # Conclusion
 
