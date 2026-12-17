@@ -17,14 +17,15 @@ Kayleigh Budnick, 12/16/2026
 
 ### Abstract
 
-In this project, I created a normalized SQLite database from NOAA Storm Events data covering 2015-2020. I cleaned the data, validated, and loaded it into five related tables containing events, episodes, fatalities, locations, and event types. I used SQL queries and Python analysis to investigate patterns in economic damage caused by severe weather events. Flash floods produced the greatest total property damage, while hurricanes generated the highest average damage per event. Additional analysis showed that hurricane damages were highly right-skewed, with a small number of catastrophic storms contributing a large share of total hurricane-related losses.
+In this project, I built a normalized SQLite database from NOAA Storm Events data covering 2015-2020. I cleaned, validated, and loaded the data into five related tables, then used SQL and Python to analyze property damage by event type. Flash floods caused the greatest total damage, while hurricanes caused the highest average damage per event. Hurricane damage was right-skewed: a few catastrophic storms accounted for a large share of losses, and about a third of hurricane records reported no damage.
 
 ### Main Results
 
-- Flash floods caused approximately $71.2 billion in total property damage
-- Hurricanes caused approximately $161 million in average damage per event
-- The median hurricane damage was only $2.94 million, indicating that the distribution is skewed
-- The ten most damaging hurricane events account for approximately 56.6% of all hurricane property damage
+- Flash floods caused the most total property damage from 2015-2020
+- Hurricanes caused the most average damage per event from 2015-2020
+- About a third of hurricane records reported $0 in damage, but damage was still right-skewed without them
+- The ten most damaging hurricane records accounted for over half of all hurricane damage
+- Adjusting for inflation did not change the ranking of event types by total damage
 
 ![Comparison of flash flood and hurricane damages from 2015–2020.](../figures/flash_flood_vs_hurricane_comparison.png){fig-align="center" width=70%}
 
@@ -43,8 +44,6 @@ My research questions are as follows:
 ## Data Source
 
 The data was downloaded from NOAA's National Centers for Environmental Information Storm Events Database (National Centers for Environmental Information, n.d.). I selected 6 consecutive years, 2015-2020, and downloaded the corresponding Details, Fatalities, and Locations files for each year.
-
-The Details files contain information about individual storm events, such as event type, state, dates, injuries, fatalities, property damage, and crop damage. The Fatalities files give additional information about individual deaths. The Locations files have the geographic information (such as coordinates) associated with events.
 
 I developed a Python download script (`download.py`) to retrieve all 18 files. Because NOAA includes a revision date in each filename, the script identifies the appropriate date information instead of hard-coding the entire name. I also recorded the downloaded file versions. 
 
@@ -119,11 +118,13 @@ Flash floods caused the greatest total property damage, with approximately $71.1
 
 ![Top 10 Event Types by Total Property Damage](../figures/top_event_type_damage.png){fig-align="center" width=70% fig-pos="H"}
 
+Because the damage values are in nominal dollars (not adjusted for inflation), I also checked whether inflation might have changed these results. I converted each event's damage to 2020 dollars using the Consumer Price Index (U.S. Bureau of Labor Statistics, n.d.). The totals increased slightly, with flash floods rising to about $75.2 billion and hurricanes to about $37.1 billion. However, the ranking of the 10 event types did not change, suggesting inflation does not affect the main conclusions of RQ1 (see Appendix C4).
+
 # Research Question 2: Average Property Damage by Event Type
 
 **Which storm event types caused the greatest average property damage per event between 2015 and 2020?**
 
-While total property damage measures cumulative economic impact, average damage accounts for the number of recorded events. I calculated average property damage by event type, excluding categories with 10 or fewer observations to reduce the influence of very small sample sizes.
+While total property damage measures cumulative economic impact, average damage accounts for the number of recorded events. I calculated average property damage by event type, excluding categories with 10 or fewer observations to reduce the influence of very small sample sizes. I treated missing damage values as $0, so these averages include events with no reported damage. Because of this, they should be interpreted with caution.
 
 Hurricanes had the highest average property damage by far, with about $161.3 million per event. Wildfires ranked second with about $9.77 million per event, followed by storm surge/tide events at about $6.95 million per event. Flash floods averaged $2.92 million per event despite ranking first in total damage.
 
@@ -137,6 +138,7 @@ The unusually high hurricane average raised another question: whether this avera
 import pandas as pd
 
 avg_table = pd.read_csv("../tables/top_event_type_avg_damage.csv")
+avg_table = avg_table.set_index(avg_table.columns[0])
 
 avg_table
 
@@ -146,11 +148,14 @@ avg_table
 
 ## Investigating the Hurricane Average
 
-To investigate the hurricane results further, I examined the distribution of property damage across the 225 hurricane event records (see Appendix C).
+To investigate the hurricane results further, I examined the distribution of property damage across the 225 hurricane event records (see Appendix C3).
 
-The mean damage was approximately $161.3 million, while the median was only $2.94 million. The maximum reported damage for a single hurricane event record was $6 billion. The large difference between the mean and median indicates that hurricane damage was highly right-skewed. Most hurricane event records had damage values substantially below the average, while a relatively small number reported very large losses.
 
-The distrbution included two particularly expensive events:
+The mean damage was approximately $161.3 million, while the median was only $2.94 million. The maximum reported damage for a single hurricane event record was $6 billion. The large difference between the mean and median indicates that hurricane damage was highly right-skewed. 
+
+Of the 225 hurricane records, 77 reported $0 in property damage. Excluding these records, the mean was about $245 million and the median was $50 million. The distribution is still right-skewed, but the gap between the mean and median is much smaller. This suggests that the low overall median was partly caused by the large number of zero-damage records, and not only by a few extremely expensive storms.
+
+The distribution included two particularly expensive events:
 
 - A Florida hurricane event in 2018 reporting $6 billion in property damage
 - A Louisiana hurricane event in 2020 reporting $6 billion in property damage
@@ -167,7 +172,7 @@ The results from the previous questions reveal an important distinction between 
 
 As illustrated in Figure 1 of the Executive Summary, hurricanes caused roughly 55 times more property damage per event on average. However, the much greater frequency of flash floods resulted in higher cumulative property damage.
 
-Table 1 summarizes the differences in event frequency, average property damage, and total property damage between flash floods and hurricanes. Although hurricanes caused substantially more damage per recorded event, the much greater frequency of flash floods resulted in higher cumulative losses.
+Table 2 summarizes the differences in event frequency, average property damage, and total property damage between flash floods and hurricanes. Although hurricanes caused substantially more damage per recorded event, the much greater frequency of flash floods resulted in higher cumulative losses.
 
 ```{python}
 #| echo: false
@@ -179,6 +184,7 @@ import pandas as pd
 comparison_table = pd.read_csv(
     "../tables/flash_flood_vs_hurricane.csv"
 )
+comparison_table = comparison_table.set_index(comparison_table.columns[0])
 
 comparison_table
 
@@ -186,22 +192,23 @@ comparison_table
 
 # Limitations
 
-Several limitations should be considered when interpreting these results. The analysis relies on NOAA's reported property damage estimates, which may not capture every economic loss. Missing damage values were treated as zero, although some events may have caused damage that was not reported. Additionally, damages were not adjusted for inflation, so the analysis compares nominal dollar amounts across 2015–2020.
+Several limitations should be considered when interpreting these results. The analysis relies on NOAA's reported property damage estimates, which may not capture every economic loss. Missing damage values were treated as zero, although some events may have caused damage that was not reported. The main results use nominal dollars. Adjusting total damage to 2020 dollars did not change the rankings, but the averages and hurricane analysis were not adjusted.
 
-The unit of analysis is an individual NOAA storm event record rather than an entire named storm. A major hurricane can generate multiple event records across different states or reporting areas, so the 225 hurricane observations should not be interpreted as 225 separate named hurricanes. Furthermore, average damage estimates are sensitive to extreme observations, particularly for hurricanes.
+The unit of analysis is an individual NOAA storm event record rather than an entire named storm. A major hurricane can generate multiple event records across different states or reporting areas, so the 225 hurricane observations should not be interpreted as 225 separate named hurricanes. Damage from one storm may also be reported on only some of its event records, which could explain why about a third of hurricane records reported $0 in damage. Furthermore, average damage estimates are sensitive to extreme observations, particularly for hurricanes.
 
 # Conclusion
 
 This project used NOAA Storm Events data from 2015-2020 to construct a normalized relational database and investigate patterns in property damage associated with severe weather.
 
-The analysis found that flash floods caused the most cumulative property damage, while hurricanes caused the greatest average property damage per recorded event. Further investigation showed hurricane property damage was right-skewed and influenced by a few extremely expensive events. 
+The analysis found that flash floods caused the most cumulative property damage, while hurricanes caused the greatest average property damage per recorded event. Further investigation showed hurricane property damage was right-skewed. A few extremely expensive events contributed to this, and so did the large number of records with no reported damage.
 
 The comparison between flash floods and hurricanes demonstrates that event frequency and average severity can produce very different conclusions about economic impact. More broadly, this project shows the importance of data cleaning, data validation, and examining distributions underlying summary statistics. Without verifying the numeric storage of damage values or investigating the unusually high hurricane average, the analysis could have produced misleading conclusions.
 
 # References
 
-National Centers for Environmental Information. (n.d.). Storm Events Database: Bulk data. National Oceanic and Atmospheric Administration. https://www.ncei.noaa.gov/access/storm-events-database/bulk-data
+National Centers for Environmental Information. (n.d.). *Storm Events Database: Bulk data.* National Oceanic and Atmospheric Administration. https://www.ncei.noaa.gov/access/storm-events-database/bulk-data
 
+U.S. Bureau of Labor Statistics. (n.d.). *Consumer Price Index for All Urban Consumers (CPI-U), U.S. city average, annual averages.* https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexannualandsemiannual_table.htm 
 
 \newpage
 
@@ -268,6 +275,8 @@ total_damage_table = pd.read_csv(
     "../tables/top_event_type_damage.csv"
 )
 
+total_damage_table = total_damage_table.set_index(total_damage_table.columns[0])
+
 total_damage_table
 
 ```
@@ -283,6 +292,8 @@ hurricane_table = pd.read_csv(
     "../tables/top_hurricane_events.csv"
 )
 
+hurricane_table = hurricane_table.set_index(hurricane_table.columns[0])
+
 hurricane_table = hurricane_table.head(10)
 
 hurricane_table
@@ -292,7 +303,25 @@ hurricane_table
 
 ### C3. Hurricane Distribution Histogram
 
-![Hurricane Distribution Histogram](../figures/hurricane_damage_distribution.png){fig-align="center" width=70% fig-pos="H"}
+![Hurricane Distribution Histogram: Records with $0 reported damage are not shown because of the log scale](../figures/hurricane_damage_distribution.png){fig-align="center" width=70% fig-pos="H"}
+
+### C4. Top 10 Event Types by Total Property Damage, Adjusted for Inflation
+
+```{python}
+#| echo: false
+#| label: tbl-damage-2020
+#| tbl-cap: "Top 10 Event Types by Total Property Damage, Adjusted to 2020 Dollars (2015–2020)"
+
+import pandas as pd
+
+table_2020 = pd.read_csv("../tables/top_event_type_damage_2020_dollars.csv")
+
+table_2020 = table_2020.set_index(table_2020.columns[0])
+
+table_2020
+
+```
+
 
 ## Appendix D: Code Documentation
 
