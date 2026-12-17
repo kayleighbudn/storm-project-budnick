@@ -8,7 +8,6 @@ format:
 
 \begin{center}
 
-
 I declare that no generative AI tools were used in any part of this project, including the code, the analysis, and the report.
 
 Kayleigh Budnick, 12/16/2026
