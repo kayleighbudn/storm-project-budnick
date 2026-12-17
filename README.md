@@ -14,22 +14,23 @@
 
 ### Repository Structure:
 
-- scripts/
-- data/
-- figures/
-- tables/
-- report/
-- schema.sql
-- queries.sql
+- `scripts/`
+- `data/`
+- `figures/`
+- `tables/`
+- `report/`
+- `schema.sql`
+- `queries.sql`
+- `requirements.txt`
 
 ### Database Design
 The database has 5 tables:
 
-- episodes
-- event_types
-- events
-- fatalities
-- locations
+- `episodes`
+- `event_types`
+- `events`
+- `fatalities`
+- `locations`
 
 The ERD is available in `report/ERD_Storm_Data.png`
 
@@ -37,9 +38,9 @@ The ERD is available in `report/ERD_Storm_Data.png`
 
 These data cleaning steps are performed in `load_data.py`:
 
-- Convert DAMAGE_PROPERTY and DAMAGE_CROPS values to numeric dollar amounts
+- Convert `DAMAGE_PROPERTY` and `DAMAGE_CROPS` values to numeric dollar amounts
 - Treat missing damage values as 0
-- Convert BEGIN_DATE_TIME and END_DATE_TIME to datetime values
+- Convert `BEGIN_DATE_TIME` and `END_DATE_TIME` to datetime values
 - Standardize timezone values to UTC offsets
 - Retain valid NOAA reporting regions which includes major bodies of water and US territories
 - Check for duplicate primary keys
