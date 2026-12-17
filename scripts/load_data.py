@@ -331,10 +331,6 @@ for year in years:
         "fatality_location"
     ]
 
-    # Verifying the fatalities table 
-    print(fatalities.head())
-    print(fatalities.columns.tolist())
-
     # Saving the fatalities table to SQL database
     fatalities.to_sql(
         "fatalities",

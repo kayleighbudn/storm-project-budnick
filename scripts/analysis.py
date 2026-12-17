@@ -21,6 +21,7 @@ damage_by_type = pd.read_sql(
 )
 
 ## Print results to make sure query worked
+print("\n RQ1: Total property damage by event type")
 print(damage_by_type)
 
 ## Format copy of the table
@@ -95,6 +96,7 @@ avg_damage_by_type = pd.read_sql(
     conn
 )
 
+print("\n RQ2: Average property damage by event type")
 print(avg_damage_by_type)
 
 # Format copy of the table
@@ -164,6 +166,7 @@ hurricanes_check = pd.read_sql(
     conn
 )
 
+print("\nHurricane damage investigation")
 print("Mean:", hurricanes_check["damage_property"].mean())
 print("Median:", hurricanes_check["damage_property"].median())
 print("Max:", hurricanes_check["damage_property"].max())
@@ -185,6 +188,7 @@ hurricane_top_events = pd.read_sql(
     conn
 )
 
+print("\n Top ten most expensive hurricane events:")
 print(hurricane_top_events)
 
 hurricane_top_events.to_csv(
@@ -214,7 +218,7 @@ top10_damage = (
 
 share = top10_damage / total_damage
 
-print(share)
+print(f"Top 10 events account for {share:.1%} of hurricane damage.")
 
 ## Creating histogram of hurricane average
 plt.figure(figsize=(10,6))
@@ -409,3 +413,5 @@ plt.savefig(
 plt.close()
 
 conn.close()
+
+print("\nAnalysis complete. All figures and tables saved.")

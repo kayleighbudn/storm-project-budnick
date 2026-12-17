@@ -1,4 +1,4 @@
-EVENT_TYPE,AVG_PROPERTY_DAMAGE
+event_type,avg_property_damage
 Hurricane (Typhoon),"$161,279,253"
 Wildfire,"$9,766,484"
 Storm Surge/Tide,"$6,949,847"

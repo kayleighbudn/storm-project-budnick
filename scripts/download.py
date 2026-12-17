@@ -67,3 +67,5 @@ for year in years:
             raise ValueError(f"No locations file found for {year}")
 
 os.system("gunzip -kf data/raw/*.gz")
+
+print("\nDownload and decompression complete.")
