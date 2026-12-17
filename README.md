@@ -69,6 +69,12 @@ Activate the environment:
 source venv/bin/activate
 ```
 
+Go inside project directory:
+
+```bash
+cd storm-project-budnick
+```
+
 Install dependencies:
 
 ```bash
